@@ -5,11 +5,9 @@
 
 import Cocoa
 
-struct Shortcut {
+struct Shortcut: Equatable {
     var keyCode: UInt16
     var modifiers: NSEvent.ModifierFlags
-
-    static let `default` = Shortcut(keyCode: 8, modifiers: [.control, .option]) // Ctrl+Option+C
 
     var displayString: String {
         var result = ""
@@ -47,25 +45,108 @@ struct Shortcut {
     }
 }
 
+enum ShortcutAction: String, CaseIterable, Identifiable {
+    case almostMaximize
+    case openSettings
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .almostMaximize:
+            return "Almost Maximize"
+        case .openSettings:
+            return "Open Settings"
+        }
+    }
+
+    var description: String {
+        switch self {
+        case .almostMaximize:
+            return "Resize the focused window using the current margin."
+        case .openSettings:
+            return "Bring back the settings window when the menu bar icon is hidden."
+        }
+    }
+
+    var defaultShortcut: Shortcut {
+        switch self {
+        case .almostMaximize:
+            return Shortcut(keyCode: 8, modifiers: [.control, .option])
+        case .openSettings:
+            return Shortcut(keyCode: 1, modifiers: [.control, .option, .command])
+        }
+    }
+
+    var keyCodeDefaultsKey: String {
+        switch self {
+        case .almostMaximize:
+            return "shortcutKeyCode"
+        case .openSettings:
+            return "openSettingsShortcutKeyCode"
+        }
+    }
+
+    var modifiersDefaultsKey: String {
+        switch self {
+        case .almostMaximize:
+            return "shortcutModifiers"
+        case .openSettings:
+            return "openSettingsShortcutModifiers"
+        }
+    }
+}
+
 class ShortcutManager: ObservableObject {
     static let shared = ShortcutManager()
 
-    private let keyCodeKey = "shortcutKeyCode"
-    private let modifiersKey = "shortcutModifiers"
+    @Published private(set) var shortcuts: [ShortcutAction: Shortcut]
+    @Published var recordingAction: ShortcutAction?
 
-    @Published var currentShortcut: Shortcut
-    @Published var isRecording = false
-
-    private init() {
-        let keyCode = UserDefaults.standard.object(forKey: keyCodeKey) as? UInt16 ?? Shortcut.default.keyCode
-        let modifiersRaw = UserDefaults.standard.object(forKey: modifiersKey) as? UInt ?? Shortcut.default.modifiers.rawValue
-        currentShortcut = Shortcut(keyCode: keyCode, modifiers: NSEvent.ModifierFlags(rawValue: modifiersRaw))
+    var isRecording: Bool {
+        recordingAction != nil
     }
 
-    func updateShortcut(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) {
-        currentShortcut = Shortcut(keyCode: keyCode, modifiers: modifiers)
-        UserDefaults.standard.set(keyCode, forKey: keyCodeKey)
-        UserDefaults.standard.set(modifiers.rawValue, forKey: modifiersKey)
+    private init() {
+        var loadedShortcuts: [ShortcutAction: Shortcut] = [:]
+
+        for action in ShortcutAction.allCases {
+            let keyCode = UserDefaults.standard.object(forKey: action.keyCodeDefaultsKey) as? UInt16 ?? action.defaultShortcut.keyCode
+            let modifiersRaw = UserDefaults.standard.object(forKey: action.modifiersDefaultsKey) as? UInt ?? action.defaultShortcut.modifiers.rawValue
+            loadedShortcuts[action] = Shortcut(keyCode: keyCode, modifiers: NSEvent.ModifierFlags(rawValue: modifiersRaw))
+        }
+
+        shortcuts = loadedShortcuts
+    }
+
+    func shortcut(for action: ShortcutAction) -> Shortcut {
+        shortcuts[action] ?? action.defaultShortcut
+    }
+
+    func beginRecording(_ action: ShortcutAction) {
+        recordingAction = action
+    }
+
+    func stopRecording() {
+        recordingAction = nil
+    }
+
+    func updateShortcut(for action: ShortcutAction, keyCode: UInt16, modifiers: NSEvent.ModifierFlags) {
+        let newShortcut = Shortcut(keyCode: keyCode, modifiers: modifiers)
+
+        if let existingAction = ShortcutAction.allCases.first(where: { $0 != action && shortcut(for: $0) == newShortcut }) {
+            let previousShortcut = shortcut(for: action)
+            shortcuts[existingAction] = previousShortcut
+            persist(shortcut: previousShortcut, for: existingAction)
+        }
+
+        shortcuts[action] = newShortcut
+        persist(shortcut: newShortcut, for: action)
         NotificationCenter.default.post(name: NSNotification.Name("ShortcutDidChange"), object: nil)
+    }
+
+    private func persist(shortcut: Shortcut, for action: ShortcutAction) {
+        UserDefaults.standard.set(shortcut.keyCode, forKey: action.keyCodeDefaultsKey)
+        UserDefaults.standard.set(shortcut.modifiers.rawValue, forKey: action.modifiersDefaultsKey)
     }
 }

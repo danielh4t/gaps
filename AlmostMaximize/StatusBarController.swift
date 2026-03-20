@@ -31,7 +31,11 @@ class StatusBarController {
         if shouldHide {
             removeStatusItem()
         } else {
-            addStatusItem()
+            if statusItem == nil {
+                addStatusItem()
+            } else {
+                statusItem?.menu = createMenu()
+            }
         }
     }
 
@@ -112,7 +116,7 @@ class StatusBarController {
     }
 
     private func updateMenuItemShortcut(_ menuItem: NSMenuItem) {
-        let shortcut = ShortcutManager.shared.currentShortcut
+        let shortcut = ShortcutManager.shared.shortcut(for: .almostMaximize)
         menuItem.keyEquivalent = shortcut.keyEquivalentString
         menuItem.keyEquivalentModifierMask = shortcut.modifiers
     }
@@ -125,7 +129,7 @@ class StatusBarController {
         if settingsWindow == nil {
             let settingsView = SettingsView()
             settingsWindow = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 350, height: 280),
+                contentRect: NSRect(x: 0, y: 0, width: 420, height: 360),
                 styleMask: [.titled, .closable, .miniaturizable],
                 backing: .buffered,
                 defer: false

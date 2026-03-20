@@ -33,22 +33,11 @@ struct SettingsView: View {
 
             Section {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Keyboard Shortcut")
+                    Text("Keyboard Shortcuts")
                         .font(.headline)
 
-                    HStack {
-                        Text(shortcutManager.isRecording ? "Press keys..." : shortcutManager.currentShortcut.displayString)
-                            .frame(width: 120, height: 24)
-                            .background(Color(NSColor.controlBackgroundColor))
-                            .cornerRadius(4)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 4)
-                                    .stroke(Color(NSColor.separatorColor), lineWidth: 1)
-                            )
-
-                        Button(shortcutManager.isRecording ? "Cancel" : "Record") {
-                            toggleRecording()
-                        }
+                    ForEach(ShortcutAction.allCases) { action in
+                        shortcutRow(for: action)
                     }
                 }
             }
@@ -64,7 +53,7 @@ struct SettingsView: View {
                 Toggle("Hide Menu Bar Icon", isOn: $hideMenuBarIcon)
 
                 if hideMenuBarIcon {
-                    Text("Relaunch app or use Spotlight to access settings")
+                    Text("Use \(shortcutManager.shortcut(for: .openSettings).displayString) to reopen settings while the icon is hidden.")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
@@ -72,7 +61,7 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .padding()
-        .frame(width: 350, height: 280)
+        .frame(width: 420, height: 360)
         .onAppear {
             loadLaunchAtLoginState()
         }
@@ -81,16 +70,54 @@ struct SettingsView: View {
         }
     }
 
-    private func toggleRecording() {
-        if shortcutManager.isRecording {
+    @ViewBuilder
+    private func shortcutRow(for action: ShortcutAction) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(action.title)
+                .font(.subheadline)
+                .fontWeight(.medium)
+
+            Text(action.description)
+                .font(.caption)
+                .foregroundColor(.secondary)
+
+            HStack {
+                Text(displayText(for: action))
+                    .frame(width: 140, height: 24)
+                    .background(Color(NSColor.controlBackgroundColor))
+                    .cornerRadius(4)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 4)
+                            .stroke(Color(NSColor.separatorColor), lineWidth: 1)
+                    )
+
+                Button(buttonTitle(for: action)) {
+                    toggleRecording(for: action)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func displayText(for action: ShortcutAction) -> String {
+        shortcutManager.recordingAction == action ? "Press keys..." : shortcutManager.shortcut(for: action).displayString
+    }
+
+    private func buttonTitle(for action: ShortcutAction) -> String {
+        shortcutManager.recordingAction == action ? "Cancel" : "Record"
+    }
+
+    private func toggleRecording(for action: ShortcutAction) {
+        if shortcutManager.recordingAction == action {
             stopRecording()
         } else {
-            startRecording()
+            startRecording(for: action)
         }
     }
 
-    private func startRecording() {
-        shortcutManager.isRecording = true
+    private func startRecording(for action: ShortcutAction) {
+        stopRecording()
+        shortcutManager.beginRecording(action)
 
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             let modifierMask: NSEvent.ModifierFlags = [.control, .command, .shift, .option]
@@ -105,14 +132,14 @@ struct SettingsView: View {
                 return nil
             }
 
-            self.shortcutManager.updateShortcut(keyCode: event.keyCode, modifiers: modifiers)
+            self.shortcutManager.updateShortcut(for: action, keyCode: event.keyCode, modifiers: modifiers)
             self.stopRecording()
             return nil
         }
     }
 
     private func stopRecording() {
-        shortcutManager.isRecording = false
+        shortcutManager.stopRecording()
         if let monitor = localMonitor {
             NSEvent.removeMonitor(monitor)
             localMonitor = nil

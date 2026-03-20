@@ -86,16 +86,27 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func handleGlobalKeyEvent(_ event: NSEvent) {
-        let shortcut = ShortcutManager.shared.currentShortcut
-
         let modifierMask: NSEvent.ModifierFlags = [.control, .command, .shift, .option]
         let pressedModifiers = event.modifierFlags.intersection(modifierMask)
 
-        if event.keyCode == shortcut.keyCode && pressedModifiers == shortcut.modifiers {
+        let shortcutManager = ShortcutManager.shared
+
+        if matchesShortcut(shortcutManager.shortcut(for: .openSettings), event: event, modifiers: pressedModifiers) {
+            DispatchQueue.main.async {
+                StatusBarController.shared.openSettings()
+            }
+            return
+        }
+
+        if matchesShortcut(shortcutManager.shortcut(for: .almostMaximize), event: event, modifiers: pressedModifiers) {
             DispatchQueue.main.async {
                 WindowManager.shared.almostMaximize()
             }
         }
+    }
+
+    private func matchesShortcut(_ shortcut: Shortcut, event: NSEvent, modifiers: NSEvent.ModifierFlags) -> Bool {
+        event.keyCode == shortcut.keyCode && modifiers == shortcut.modifiers
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

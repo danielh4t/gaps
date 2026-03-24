@@ -71,11 +71,23 @@ class StatusBarController {
     private func createMenu() -> NSMenu {
         let menu = NSMenu()
 
+        let titleItem = NSMenuItem(title: "Almost Maximize", action: nil, keyEquivalent: "")
+        titleItem.isEnabled = false
+        menu.addItem(titleItem)
+
+        let shortcut = ShortcutManager.shared.shortcut(for: .almostMaximize)
+        let shortcutItem = NSMenuItem(title: "Shortcut: \(shortcut.displayString)", action: nil, keyEquivalent: "")
+        shortcutItem.isEnabled = false
+        menu.addItem(shortcutItem)
+
+        menu.addItem(NSMenuItem.separator())
+
         let actionItem = NSMenuItem(
-            title: "Almost Maximize",
+            title: "Transform Focused Window",
             action: #selector(triggerAlmostMaximize),
             keyEquivalent: ""
         )
+        actionItem.image = NSImage(systemSymbolName: "sparkles.rectangle.stack", accessibilityDescription: nil)
         actionItem.target = self
         updateMenuItemShortcut(actionItem)
         menu.addItem(actionItem)
@@ -83,10 +95,11 @@ class StatusBarController {
         menu.addItem(NSMenuItem.separator())
 
         let settingsItem = NSMenuItem(
-            title: "Settings...",
+            title: "Open Studio…",
             action: #selector(openSettings),
             keyEquivalent: ","
         )
+        settingsItem.image = NSImage(systemSymbolName: "dial.medium", accessibilityDescription: nil)
         settingsItem.keyEquivalentModifierMask = .command
         settingsItem.target = self
         menu.addItem(settingsItem)
@@ -98,6 +111,7 @@ class StatusBarController {
             action: #selector(hideMenuBarIcon),
             keyEquivalent: ""
         )
+        hideIconItem.image = NSImage(systemSymbolName: "menubar.arrow.up.rectangle", accessibilityDescription: nil)
         hideIconItem.target = self
         menu.addItem(hideIconItem)
 
@@ -108,6 +122,7 @@ class StatusBarController {
             action: #selector(quitApp),
             keyEquivalent: "q"
         )
+        quitItem.image = NSImage(systemSymbolName: "xmark.circle", accessibilityDescription: nil)
         quitItem.keyEquivalentModifierMask = .command
         quitItem.target = self
         menu.addItem(quitItem)
@@ -129,8 +144,8 @@ class StatusBarController {
         if settingsWindow == nil {
             let settingsView = SettingsView()
             settingsWindow = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 420, height: 360),
-                styleMask: [.titled, .closable, .miniaturizable],
+                contentRect: NSRect(x: 0, y: 0, width: 720, height: 620),
+                styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
                 backing: .buffered,
                 defer: false
             )
@@ -138,6 +153,12 @@ class StatusBarController {
             settingsWindow?.contentView = NSHostingView(rootView: settingsView)
             settingsWindow?.center()
             settingsWindow?.isReleasedWhenClosed = false
+            settingsWindow?.titleVisibility = .hidden
+            settingsWindow?.titlebarAppearsTransparent = true
+            settingsWindow?.isMovableByWindowBackground = true
+            settingsWindow?.backgroundColor = .clear
+            settingsWindow?.isOpaque = false
+            settingsWindow?.toolbarStyle = .unifiedCompact
         }
 
         settingsWindow?.makeKeyAndOrderFront(nil)

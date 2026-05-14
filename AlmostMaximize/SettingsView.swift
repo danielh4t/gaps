@@ -81,8 +81,8 @@ struct SettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: 10) {
-                    GlassBadge(text: "H \(Int(marginXPercent * 100))%", systemImage: "arrow.left.and.right")
-                    GlassBadge(text: "V \(Int(marginYPercent * 100))%", systemImage: "arrow.up.and.down")
+                    GlassBadge(text: "H \(String(format: "%.1f", marginXPercent * 100))%", systemImage: "arrow.left.and.right")
+                    GlassBadge(text: "V \(String(format: "%.1f", marginYPercent * 100))%", systemImage: "arrow.up.and.down")
                     GlassBadge(text: shortcutManager.shortcut(for: .almostMaximize).displayString, systemImage: "command")
                 }
             }
@@ -113,7 +113,7 @@ struct SettingsView: View {
                 VStack(spacing: 12) {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("\(Int(marginXPercent * 100))%")
+                            Text("\(String(format: "%.1f", marginXPercent * 100))%")
                                 .font(.system(size: 42, weight: .bold, design: .rounded))
                                 .foregroundStyle(.white)
                             Text("Horizontal margin")
@@ -124,17 +124,17 @@ struct SettingsView: View {
                         Spacer()
 
                         VStack(alignment: .leading, spacing: 8) {
-                            GlassMetric(label: "Usable width", value: "\(max(50, Int((1 - marginXPercent * 2) * 100)))%")
+                            GlassMetric(label: "Usable width", value: String(format: "%.1f%%", (1 - marginXPercent * 2) * 100))
                             GlassMetric(label: "Adjustment range", value: "2%–25%")
                         }
                     }
 
-                    Slider(value: $marginXPercent, in: 0.02...0.25, step: 0.01)
+                    Slider(value: $marginXPercent, in: 0.02...0.25, step: 0.005)
                         .tint(.white)
 
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("\(Int(marginYPercent * 100))%")
+                            Text("\(String(format: "%.1f", marginYPercent * 100))%")
                                 .font(.system(size: 42, weight: .bold, design: .rounded))
                                 .foregroundStyle(.white)
                             Text("Vertical margin")
@@ -145,12 +145,12 @@ struct SettingsView: View {
                         Spacer()
 
                         VStack(alignment: .leading, spacing: 8) {
-                            GlassMetric(label: "Usable height", value: "\(max(50, Int((1 - marginYPercent * 2) * 100)))%")
+                            GlassMetric(label: "Usable height", value: String(format: "%.1f%%", (1 - marginYPercent * 2) * 100))
                             GlassMetric(label: "Adjustment range", value: "2%–25%")
                         }
                     }
 
-                    Slider(value: $marginYPercent, in: 0.02...0.25, step: 0.01)
+                    Slider(value: $marginYPercent, in: 0.02...0.25, step: 0.005)
                         .tint(.white)
                 }
 

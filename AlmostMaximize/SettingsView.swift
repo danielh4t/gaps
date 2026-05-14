@@ -8,20 +8,13 @@ import ServiceManagement
 import AppKit
 
 struct SettingsView: View {
-    @AppStorage("marginPercent") private var marginPercent: Double = 0.10
+    @AppStorage("marginXPercent") private var marginXPercent: Double = 0.10
+    @AppStorage("marginYPercent") private var marginYPercent: Double = 0.10
     @AppStorage("hideMenuBarIcon") private var hideMenuBarIcon: Bool = false
     @StateObject private var shortcutManager = ShortcutManager.shared
     @State private var launchAtLogin: Bool = false
     @State private var localMonitor: Any?
     @State private var accessibilityEnabled: Bool = AXIsProcessTrusted()
-
-    private var marginLabel: String {
-        "\(Int(marginPercent * 100))%"
-    }
-
-    private var coverageLabel: String {
-        "\(max(50, Int((1 - (marginPercent * 2)) * 100)))%"
-    }
 
     var body: some View {
         ZStack {
@@ -88,8 +81,8 @@ struct SettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: 10) {
-                    GlassBadge(text: "Margin \(marginLabel)", systemImage: "arrow.left.and.right")
-                    GlassBadge(text: "Coverage \(coverageLabel)", systemImage: "rectangle.expand.vertical")
+                    GlassBadge(text: "H \(Int(marginXPercent * 100))%", systemImage: "arrow.left.and.right")
+                    GlassBadge(text: "V \(Int(marginYPercent * 100))%", systemImage: "arrow.up.and.down")
                     GlassBadge(text: shortcutManager.shortcut(for: .almostMaximize).displayString, systemImage: "command")
                 }
             }
@@ -117,29 +110,53 @@ struct SettingsView: View {
     private var marginSection: some View {
         GlassSection(title: "Spatial Balance", subtitle: "Use negative space to reduce visual pressure while keeping the active window dominant.", systemImage: "scale.3d") {
             VStack(spacing: 18) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(marginLabel)
-                            .font(.system(size: 42, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                        Text("Outer margin")
-                            .font(.subheadline)
-                            .foregroundStyle(.white.opacity(0.70))
+                VStack(spacing: 12) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("\(Int(marginXPercent * 100))%")
+                                .font(.system(size: 42, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white)
+                            Text("Horizontal margin")
+                                .font(.subheadline)
+                                .foregroundStyle(.white.opacity(0.70))
+                        }
+
+                        Spacer()
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            GlassMetric(label: "Usable width", value: "\(max(50, Int((1 - marginXPercent * 2) * 100)))%")
+                            GlassMetric(label: "Adjustment range", value: "2%–25%")
+                        }
                     }
 
-                    Spacer()
+                    Slider(value: $marginXPercent, in: 0.02...0.25, step: 0.01)
+                        .tint(.white)
 
-                    VStack(alignment: .leading, spacing: 8) {
-                        GlassMetric(label: "Usable screen", value: coverageLabel)
-                        GlassMetric(label: "Adjustment range", value: "2%–25%")
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("\(Int(marginYPercent * 100))%")
+                                .font(.system(size: 42, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white)
+                            Text("Vertical margin")
+                                .font(.subheadline)
+                                .foregroundStyle(.white.opacity(0.70))
+                        }
+
+                        Spacer()
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            GlassMetric(label: "Usable height", value: "\(max(50, Int((1 - marginYPercent * 2) * 100)))%")
+                            GlassMetric(label: "Adjustment range", value: "2%–25%")
+                        }
                     }
+
+                    Slider(value: $marginYPercent, in: 0.02...0.25, step: 0.01)
+                        .tint(.white)
                 }
 
-                Slider(value: $marginPercent, in: 0.02...0.25, step: 0.01)
-                    .tint(.white)
-
                 GeometryReader { proxy in
-                    let inset = max(18, proxy.size.width * marginPercent * 0.8)
+                    let hInset = max(18, proxy.size.width * marginXPercent * 0.8)
+                    let vInset = max(6, proxy.size.height * marginYPercent * 0.8)
 
                     ZStack {
                         RoundedRectangle(cornerRadius: 26, style: .continuous)
@@ -157,13 +174,13 @@ struct SettingsView: View {
                                     endPoint: .bottomTrailing
                                 )
                             )
-                            .padding(.horizontal, inset)
-                            .padding(.vertical, 12)
+                            .padding(.horizontal, hInset)
+                            .padding(.vertical, vInset)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                                     .stroke(.white.opacity(0.20), lineWidth: 1)
-                                    .padding(.horizontal, inset)
-                                    .padding(.vertical, 12)
+                                    .padding(.horizontal, hInset)
+                                    .padding(.vertical, vInset)
                             )
                     }
                 }

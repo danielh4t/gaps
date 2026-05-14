@@ -18,14 +18,16 @@ class WindowManager {
 
         guard let screen = getScreenForWindow(window) ?? NSScreen.main else { return }
 
-        let marginPercent = CGFloat(UserDefaults.standard.double(forKey: "marginPercent"))
-        let margin = marginPercent > 0 ? marginPercent : 0.10
+        let rawX = CGFloat(UserDefaults.standard.double(forKey: "marginXPercent"))
+        let rawY = CGFloat(UserDefaults.standard.double(forKey: "marginYPercent"))
+        let marginXPercent = rawX > 0 ? rawX : 0.10
+        let marginYPercent = rawY > 0 ? rawY : 0.10
 
         let visibleFrame = screen.visibleFrame
         let screenFrame = screen.frame
 
-        let marginX = visibleFrame.width * margin
-        let marginY = visibleFrame.height * margin
+        let marginX = visibleFrame.width * marginXPercent
+        let marginY = visibleFrame.height * marginYPercent
         let newWidth = visibleFrame.width - (marginX * 2)
         let newHeight = visibleFrame.height - (marginY * 2)
 

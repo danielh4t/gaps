@@ -20,8 +20,8 @@ class WindowManager {
 
         let rawX = CGFloat(UserDefaults.standard.double(forKey: "marginXPercent"))
         let rawY = CGFloat(UserDefaults.standard.double(forKey: "marginYPercent"))
-        let marginXPercent = rawX > 0 ? rawX : 0.10
-        let marginYPercent = rawY > 0 ? rawY : 0.10
+        let marginXPercent = rawX > 0 ? rawX : 0.02
+        let marginYPercent = rawY > 0 ? rawY : 0.02
 
         let visibleFrame = screen.visibleFrame
         let screenFrame = screen.frame

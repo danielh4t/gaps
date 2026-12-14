@@ -1,6 +1,6 @@
 //
 //  SettingsView.swift
-//  AlmostMaximize
+//  Gaps
 //
 
 import SwiftUI

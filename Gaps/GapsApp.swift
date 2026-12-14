@@ -1,12 +1,12 @@
 //
-//  AlmostMaximizeApp.swift
-//  AlmostMaximize
+//  GapsApp.swift
+//  Gaps
 //
 
 import SwiftUI
 
 @main
-struct AlmostMaximizeApp: App {
+struct GapsApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     var body: some Scene {

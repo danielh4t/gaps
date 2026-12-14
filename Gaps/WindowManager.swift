@@ -1,6 +1,6 @@
 //
 //  WindowManager.swift
-//  AlmostMaximize
+//  Gaps
 //
 
 import Cocoa

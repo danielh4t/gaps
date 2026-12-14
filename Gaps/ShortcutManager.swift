@@ -1,6 +1,6 @@
 //
 //  ShortcutManager.swift
-//  AlmostMaximize
+//  Gaps
 //
 
 import Cocoa

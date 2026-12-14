@@ -1,6 +1,6 @@
 //
 //  StatusBarController.swift
-//  AlmostMaximize
+//  Gaps
 //
 
 import Cocoa
@@ -84,7 +84,7 @@ class StatusBarController {
 
         let actionItem = NSMenuItem(
             title: "Transform Focused Window",
-            action: #selector(triggerAlmostMaximize),
+            action: #selector(triggerGaps),
             keyEquivalent: ""
         )
         actionItem.image = NSImage(systemSymbolName: "sparkles.rectangle.stack", accessibilityDescription: nil)
@@ -136,7 +136,7 @@ class StatusBarController {
         menuItem.keyEquivalentModifierMask = shortcut.modifiers
     }
 
-    @objc private func triggerAlmostMaximize() {
+    @objc private func triggerGaps() {
         WindowManager.shared.almostMaximize()
     }
 

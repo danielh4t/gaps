@@ -144,20 +144,23 @@ class StatusBarController {
         if settingsWindow == nil {
             let settingsView = SettingsView()
             settingsWindow = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 720, height: 620),
-                styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
+                contentRect: NSRect(x: 0, y: 0, width: 440, height: 300),
+                styleMask: [.titled, .closable, .fullSizeContentView],
                 backing: .buffered,
                 defer: false
             )
             settingsWindow?.title = "Almost Maximize Settings"
-            settingsWindow?.contentView = NSHostingView(rootView: settingsView)
+            let hostingView = NSHostingView(rootView: settingsView)
+            settingsWindow?.contentView = hostingView
+            settingsWindow?.setContentSize(hostingView.fittingSize)
             settingsWindow?.center()
             settingsWindow?.isReleasedWhenClosed = false
             settingsWindow?.titleVisibility = .hidden
             settingsWindow?.titlebarAppearsTransparent = true
             settingsWindow?.isMovableByWindowBackground = true
-            settingsWindow?.backgroundColor = .clear
-            settingsWindow?.isOpaque = false
+            settingsWindow?.backgroundColor = NSColor(white: 0.08, alpha: 1)
+            settingsWindow?.isOpaque = true
+            settingsWindow?.appearance = NSAppearance(named: .darkAqua)
             settingsWindow?.toolbarStyle = .unifiedCompact
         }
 
